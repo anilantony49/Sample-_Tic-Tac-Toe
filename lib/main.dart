@@ -1,7 +1,6 @@
-import 'dart:ui';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
 import 'dart:math';
@@ -18,7 +17,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Flutter Demo',
+      title: 'Tic-Tac-Toe',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
@@ -69,13 +68,35 @@ class _HomePageState extends State<HomePage> {
     _loadScores();
   }
 
+  bool _isReloading = false;
+
+  // Future<void> _loadScores() async {
+  //   final prefs = await SharedPreferences.getInstance();
+  //   setState(() {
+  //     _humanWins = prefs.getInt('humanWins') ?? 0;
+  //     _aiWins = prefs.getInt('aiWins') ?? 0;
+  //     _ties = prefs.getInt('ties') ?? 0;
+  //   });
+  // }
+
   Future<void> _loadScores() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _humanWins = prefs.getInt('humanWins') ?? 0;
-      _aiWins = prefs.getInt('aiWins') ?? 0;
-      _ties = prefs.getInt('ties') ?? 0;
-    });
+    setState(() => _isReloading = true);
+
+    await Future.delayed(const Duration(milliseconds: 300)); // <-- important!
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      setState(() {
+        _humanWins = prefs.getInt('humanWins') ?? 0;
+        _aiWins = prefs.getInt('aiWins') ?? 0;
+        _ties = prefs.getInt('ties') ?? 0;
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _isReloading = false);
+      }
+    }
   }
 
   Future<void> _saveScores() async {
@@ -92,6 +113,205 @@ class _HomePageState extends State<HomePage> {
       _ties = 0;
     });
     _saveScores();
+  }
+
+  Future<void> _showConfirmResetDialog() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: 24,
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              gradient: LinearGradient(
+                colors: [
+                  Theme.of(context).colorScheme.surface.withOpacity(0.98),
+                  Theme.of(context).colorScheme.surface.withOpacity(0.90),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.20),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+              border: Border.all(color: Colors.black.withOpacity(0.03)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Icon header
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      colors: [
+                        Theme.of(context).colorScheme.primary,
+                        Theme.of(context).colorScheme.secondary,
+                      ],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.primary.withOpacity(0.20),
+                        blurRadius: 12,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.delete_forever,
+                      color: Colors.white,
+                      size: 32,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 14),
+
+                // Title
+                Text(
+                  'Reset scores?',
+                  style: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 18,
+                  ),
+                ),
+
+                const SizedBox(height: 8),
+
+                // Description
+                Text(
+                  'This will clear all saved scores (wins & ties). This action cannot be undone.',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    color: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.color?.withOpacity(0.85),
+                  ),
+                ),
+
+                const SizedBox(height: 18),
+
+                // Buttons row
+                Row(
+                  children: [
+                    // Cancel
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () => Navigator.of(context).pop(true),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.grey.withOpacity(0.25),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        child: Text(
+                          'Cancel',
+                          style: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(width: 12),
+
+                    // Confirm
+                    Expanded(
+                      child: Ink(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Theme.of(context).colorScheme.primary,
+                              Theme.of(context).colorScheme.secondary,
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.primary.withOpacity(0.18),
+                              blurRadius: 10,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: ElevatedButton(
+                          onPressed: () {
+                            _resetScores();
+                            Navigator.of(context).pop(false);
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.grey.withOpacity(0.25),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                          child: Text(
+                            'Confirm',
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black87,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    // If the user confirmed, call the reset method
+    if (confirmed == false) {
+      // _showConfirmResetDialog();
+      // optional: show a small snackbar to confirm action
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          elevation: 0,
+          backgroundColor: Colors.grey.withOpacity(0.35),
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.only(bottom: 34, left: 24, right: 24),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          content: Text(
+            'Scores reset',
+            style: GoogleFonts.poppins(
+              color: Colors.black87,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
   }
 
   void _openGame() {
@@ -223,7 +443,15 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text('Classic game • play vs AI or local 2-player'),
+                    Text(
+                      'Classic game • play vs AI or local 2-player',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: theme.textTheme.bodyMedium?.color?.withOpacity(
+                          0.85,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -257,9 +485,12 @@ class _HomePageState extends State<HomePage> {
           // Mode chooser
           Row(
             children: [
-              const Text(
+              Text(
                 'Mode:',
-                style: TextStyle(fontWeight: FontWeight.w700),
+                style: GoogleFonts.poppins(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const SizedBox(width: 12),
               modeChip(
@@ -276,56 +507,102 @@ class _HomePageState extends State<HomePage> {
                 icon: Icons.people,
               ),
               const Spacer(),
+
               // Start button with gradient
-              Ink(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      theme.colorScheme.primary,
-                      theme.colorScheme.secondary,
+              InkWell(
+                onTap: _openGame,
+                borderRadius: BorderRadius.circular(10),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.rectangle,
+                    gradient: LinearGradient(
+                      colors: [
+                        theme.colorScheme.primary.withOpacity(0.95),
+                        theme.colorScheme.secondary.withOpacity(0.92),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: [
+                      BoxShadow(
+                        color: theme.colorScheme.primary.withOpacity(0.35),
+                        blurRadius: 14,
+                        offset: const Offset(0, 6),
+                      ),
                     ],
                   ),
-                  borderRadius: BorderRadius.circular(14),
-
-                  // border: Border.all(color: Colors.green, width: 1.5),
-                  // boxShadow: [
-                  //   BoxShadow(
-                  //     color: theme.colorScheme.primary.withOpacity(0.18),
-                  //     blurRadius: 12,
-                  //     offset: const Offset(0, 6),
-                  //   ),
-                  // ],
-                ),
-                child: ElevatedButton.icon(
-                  onPressed: _openGame,
-                  icon: const Icon(Icons.play_arrow),
-                  label: const Text('Play'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.grey.shade900.withOpacity(
-                      0.2,
-                    ), // to show gradient
-                    elevation: 0,
-                    shadowColor: Colors.transparent,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 12,
-                      horizontal: 16,
-                    ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.play_arrow, size: 16, color: Colors.white),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Play',
+                        style: GoogleFonts.padauk(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
+              // Ink(
+              //   decoration: BoxDecoration(
+              //     gradient: LinearGradient(
+              //       colors: [
+              //         theme.colorScheme.primary,
+              //         theme.colorScheme.secondary,
+              //       ],
+              //     ),
+              //     borderRadius: BorderRadius.circular(14),
+              //   ),
+              //   child: ElevatedButton.icon(
+              //     onPressed: _openGame,
+              //     icon: const Icon(Icons.play_arrow, size: 16),
+              //     label: Text(
+              //       'Play',
+              //       style: GoogleFonts.padauk(
+              //         fontSize: 16,
+              //         fontWeight: FontWeight.w800,
+              //       ),
+              //     ),
+              //     style: ElevatedButton.styleFrom(
+              //       backgroundColor: Colors.grey.shade900.withOpacity(
+              //         0.2,
+              //       ), // to show gradient
+              //       elevation: 0,
+              //       shadowColor: Colors.transparent,
+              //       shape: RoundedRectangleBorder(
+              //         borderRadius: BorderRadius.circular(14),
+              //       ),
+
+              //       padding: const EdgeInsets.symmetric(
+              //         vertical: 12,
+              //         horizontal: 16,
+              //       ),
+              //     ),
+              //   ),
+              // ),
             ],
           ),
           const SizedBox(height: 12),
           if (_mode == Mode.vsAI)
             Row(
+              mainAxisSize: MainAxisSize.max,
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                const Text(
+                Text(
                   'Symbol:',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                  style: GoogleFonts.poppins(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 modeChip(
@@ -340,17 +617,78 @@ class _HomePageState extends State<HomePage> {
                   () => setState(() => _human = Player.O),
                 ),
                 const SizedBox(width: 18),
-                const Text(
+                Text(
                   'You start:',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                  style: GoogleFonts.poppins(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(width: 8),
-                Transform.scale(
-                  scale: 0.95,
-                  child: Switch(
-                    value: _humanStarts,
-                    onChanged: (v) => setState(() => _humanStarts = v),
-                    splashRadius: 18,
+                GestureDetector(
+                  onTap: () => setState(() => _humanStarts = !_humanStarts),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    width: 70,
+                    height: 32,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      gradient: LinearGradient(
+                        colors:
+                            _humanStarts
+                                ? [
+                                  theme.colorScheme.primary.withOpacity(0.7),
+                                  theme.colorScheme.secondary.withOpacity(0.7),
+                                ]
+                                : [
+                                  Colors.white.withOpacity(0.18),
+                                  Colors.white.withOpacity(0.08),
+                                ],
+                      ),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.35),
+                        width: 1.2,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.15),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Sliding circle
+                        AnimatedAlign(
+                          duration: const Duration(milliseconds: 250),
+                          alignment:
+                              _humanStarts
+                                  ? Alignment.centerRight
+                                  : Alignment.centerLeft,
+                          child: Container(
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color:
+                                  _humanStarts
+                                      ? Colors.white
+                                      : Colors.white.withOpacity(0.5),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.20),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -407,7 +745,10 @@ class _HomePageState extends State<HomePage> {
               const SizedBox(height: 8),
               Text(
                 title,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: GoogleFonts.poppins(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -420,28 +761,25 @@ class _HomePageState extends State<HomePage> {
     final actionsRow = Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        OutlinedButton.icon(
-          onPressed: _loadScores,
-          icon: const Icon(Icons.refresh),
-          label: const Text('Reload'),
-          style: OutlinedButton.styleFrom(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          ),
+        _capsuleButton(
+          label: "Reload",
+          icon: Icons.refresh,
+          onTap: _loadScores,
+          isLoading: _isReloading,
+          gradient: [
+            const Color.fromARGB(255, 6, 23, 116).withOpacity(0.8),
+            const Color.fromARGB(255, 133, 93, 235).withOpacity(0.7),
+          ],
         ),
         const SizedBox(width: 12),
-        OutlinedButton.icon(
-          onPressed: _resetScores,
-          icon: const Icon(Icons.delete_outline),
-          label: const Text('Reset'),
-          style: OutlinedButton.styleFrom(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          ),
+        _capsuleButton(
+          label: "Reset",
+          icon: Icons.delete_outline,
+          onTap: _showConfirmResetDialog,
+          gradient: [
+            const Color.fromARGB(255, 6, 23, 116).withOpacity(0.8),
+            const Color.fromARGB(255, 133, 93, 235).withOpacity(0.7),
+          ],
         ),
       ],
     );
@@ -487,10 +825,15 @@ class _HomePageState extends State<HomePage> {
                 Expanded(
                   child: Text(
                     'Tic-Tac-Toe',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: Colors.white,
+                    style: GoogleFonts.poppins(
+                      fontSize: 20,
                       fontWeight: FontWeight.w800,
+                      color: Colors.white,
                     ),
+                    // style: theme.textTheme.titleLarge?.copyWith(
+                    //   color: Colors.white,
+                    //   fontWeight: FontWeight.w800,
+                    // ),
                   ),
                 ),
                 IconButton(
@@ -547,13 +890,23 @@ class _HomePageState extends State<HomePage> {
                                 const SizedBox(height: 16),
 
                                 // Title
-                                Text('About This Game'),
+                                Text(
+                                  'About This Game',
+                                  style: GoogleFonts.podkova(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
 
                                 const SizedBox(height: 8),
 
                                 // Description
                                 Text(
                                   'A clean, modern Tic-Tac-Toe experience with smart AI and beautiful UI. Enjoy strategic gameplay anytime!',
+                                  style: GoogleFonts.poppins(
+                                    // fontSize: 20,
+                                    // fontWeight: FontWeight.w800,
+                                  ),
                                   textAlign: TextAlign.center,
                                 ),
 
@@ -571,7 +924,10 @@ class _HomePageState extends State<HomePage> {
                                       horizontal: 20,
                                     ),
                                   ),
-                                  child: Text('Close'),
+                                  child: Text(
+                                    'Close',
+                                    style: GoogleFonts.podkova(),
+                                  ),
                                 ),
                               ],
                             ),
@@ -625,7 +981,10 @@ class _HomePageState extends State<HomePage> {
                 padding: const EdgeInsets.symmetric(vertical: 8.0),
                 child: Text(
                   'Play your move—make it count.',
-                  style: theme.textTheme.bodySmall,
+                  style: GoogleFonts.padauk(
+                    fontSize: 15,
+                    // fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -744,16 +1103,17 @@ class _GamePageState extends State<GamePage> {
   void _finishGame(String result) {
     setState(() {
       _gameOver = true;
-      if (result == 'human')
+      if (result == 'human') {
         _message = 'You win!';
-      else if (result == 'ai')
+      } else if (result == 'ai') {
         _message = 'AI wins!';
-      else if (result == 'tie')
+      } else if (result == 'tie') {
         _message = 'It\'s a tie!';
-      else if (result == 'player1')
+      } else if (result == 'player1') {
         _message = 'Player 1 wins!';
-      else if (result == 'player2')
+      } else if (result == 'player2') {
         _message = 'Player 2 wins!';
+      }
     });
 
     // report back
@@ -1020,9 +1380,10 @@ class _GamePageState extends State<GamePage> {
               alignment: Alignment.center,
               child: Text(
                 'Play Game',
-                style: theme.textTheme.titleLarge?.copyWith(
+                style: GoogleFonts.poppins(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
                   color: Colors.white,
-                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),
@@ -1080,12 +1441,10 @@ class _GamePageState extends State<GamePage> {
                   children: [
                     Text(
                       turnText,
-                      style: theme.textTheme.bodyLarge?.copyWith(
+                      style: GoogleFonts.poppins(
+                        fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
-                      // style: GoogleFonts.poppins(
-                      //   fontWeight: FontWeight.w500,
-                      // ),
                     ),
                     if (_thinking)
                       Row(
@@ -1109,9 +1468,9 @@ class _GamePageState extends State<GamePage> {
                   children: [
                     Text(
                       _message,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
+                      style: GoogleFonts.poppins(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -1134,17 +1493,18 @@ class _GamePageState extends State<GamePage> {
                       ),
                       child: ElevatedButton.icon(
                         onPressed: _restart,
-                        icon: const Icon(Icons.replay, color: Colors.black),
+                        icon: const Icon(
+                          Icons.replay,
+                          color: Colors.black,
+                          size: 15,
+                        ),
                         label: Text(
                           'Play Again',
-                          style: const TextStyle(
+                          style: GoogleFonts.poppins(
+                            fontSize: 15,
                             fontWeight: FontWeight.w600,
                             color: Colors.black,
                           ),
-                          // style: GoogleFonts.poppins(
-                          //   fontWeight: FontWeight.w600,
-                          //   color: Colors.white,
-                          // ),
                         ),
                         style: ElevatedButton.styleFrom(
                           // backgroundColor: const Color.fromARGB(0, 46, 157, 24),
@@ -1196,7 +1556,8 @@ class _GamePageState extends State<GamePage> {
                         const SizedBox(width: 8),
                         Text(
                           'Restart',
-                          style: const TextStyle(
+                          style: GoogleFonts.poppins(
+                            fontSize: 15,
                             fontWeight: FontWeight.w600,
                             color: Colors.white,
                           ),
@@ -1265,11 +1626,10 @@ class _GamePageState extends State<GamePage> {
             child: Center(
               child: Text(
                 label,
-                // style: GoogleFonts.poppins(
-                //   fontSize: 22,
-                //   fontWeight: FontWeight.w700,
-                //   color: Colors.white,
-                // ),
+                style: GoogleFonts.padauk(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
@@ -1282,11 +1642,10 @@ class _GamePageState extends State<GamePage> {
             children: [
               Text(
                 label == 'X' ? 'Player X' : 'Player O',
-                // style: GoogleFonts.poppins(
-                //   fontWeight: FontWeight.w600,
-                //   fontSize: 14,
-                //   color: Colors.white,
-                // ),
+                style: GoogleFonts.padauk(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
 
               const SizedBox(height: 4),
@@ -1298,20 +1657,19 @@ class _GamePageState extends State<GamePage> {
                     horizontal: 8,
                     vertical: 4,
                   ),
-                  decoration: BoxDecoration(
-                    color:
-                        isUser
-                            ? Colors.indigo.withOpacity(0.75)
-                            : Colors.red.withOpacity(0.75),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  // decoration: BoxDecoration(
+                  //   color:
+                  //       isUser
+                  //           ? Colors.red.withOpacity(0.75)
+                  //           : Colors.indigo.withOpacity(0.75),
+                  //   borderRadius: BorderRadius.circular(12),
+                  // ),
                   child: Text(
                     isUser ? 'You' : 'AI',
-                    // style: GoogleFonts.poppins(
-                    //   fontSize: 10,
-                    //   fontWeight: FontWeight.w600,
-                    //   color: Colors.white,
-                    // ),
+                    style: GoogleFonts.padauk(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
             ],
@@ -1367,4 +1725,58 @@ class _DotState extends State<_Dot> with SingleTickerProviderStateMixin {
       ),
     );
   }
+}
+
+Widget _capsuleButton({
+  required String label,
+  required IconData icon,
+  required VoidCallback onTap,
+  required List<Color> gradient,
+  bool isLoading = false,
+}) {
+  return InkWell(
+    onTap: isLoading ? null : onTap,
+    borderRadius: BorderRadius.circular(10),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+      decoration: BoxDecoration(
+        shape: BoxShape.rectangle,
+        gradient: LinearGradient(
+          colors: gradient,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(10),
+        boxShadow: [
+          BoxShadow(
+            color: gradient.first.withOpacity(0.35),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          if (isLoading) ...[
+            const SizedBox(
+              width: 18,
+              height: 18,
+              child: CupertinoActivityIndicator(radius: 9, color: Colors.white),
+            ),
+          ] else ...[
+            Icon(icon, size: 18, color: Colors.white),
+          ],
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: GoogleFonts.padauk(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
