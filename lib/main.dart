@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
@@ -494,15 +495,92 @@ class _HomePageState extends State<HomePage> {
                 ),
                 IconButton(
                   onPressed: () {
-                    // optional: show about dialog
-                    showAboutDialog(
+                    showDialog(
                       context: context,
-                      applicationName: 'Tic-Tac-Toe',
-                      children: [
-                        const Text('Simple Flutter Tic-Tac-Toe with AI'),
-                      ],
+                      barrierDismissible: true,
+                      builder: (context) {
+                        return Dialog(
+                          backgroundColor: Colors.transparent,
+                          insetPadding: const EdgeInsets.all(20),
+                          child: Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20),
+                              gradient: LinearGradient(
+                                colors: [
+                                  Colors.white.withOpacity(0.95),
+                                  Colors.white.withOpacity(0.80),
+                                ],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.15),
+                                  blurRadius: 20,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // Top Icon
+                                Container(
+                                  padding: const EdgeInsets.all(14),
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        Theme.of(context).colorScheme.primary,
+                                        Theme.of(context).colorScheme.secondary,
+                                      ],
+                                    ),
+                                  ),
+                                  child: const Icon(
+                                    Icons.info,
+                                    color: Colors.white,
+                                    size: 32,
+                                  ),
+                                ),
+
+                                const SizedBox(height: 16),
+
+                                // Title
+                                Text('About This Game'),
+
+                                const SizedBox(height: 8),
+
+                                // Description
+                                Text(
+                                  'A clean, modern Tic-Tac-Toe experience with smart AI and beautiful UI. Enjoy strategic gameplay anytime!',
+                                  textAlign: TextAlign.center,
+                                ),
+
+                                const SizedBox(height: 20),
+
+                                // Close Button
+                                ElevatedButton(
+                                  onPressed: () => Navigator.pop(context),
+                                  style: ElevatedButton.styleFrom(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 12,
+                                      horizontal: 20,
+                                    ),
+                                  ),
+                                  child: Text('Close'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
                     );
                   },
+
                   icon: const Icon(Icons.info_outline, color: Colors.white),
                 ),
               ],
@@ -546,7 +624,7 @@ class _HomePageState extends State<HomePage> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8.0),
                 child: Text(
-                  'Made with Flutter ❤️ Play & Enjoy!',
+                  'Play your move—make it count.',
                   style: theme.textTheme.bodySmall,
                 ),
               ),
@@ -556,144 +634,6 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
-
-  // @override
-  // Widget build(BuildContext context) {
-  //   return Scaffold(
-  //     appBar: AppBar(
-  //       title: const Text('Tic-Tac-Toe with AI'),
-  //       centerTitle: true,
-  //     ),
-  //     body: SafeArea(
-  //       minimum: const EdgeInsets.all(12),
-  //       child: Column(
-  //         children: [
-  //           Card(
-  //             elevation: 4,
-  //             child: Padding(
-  //               padding: const EdgeInsets.all(12),
-  //               child: Column(
-  //                 children: [
-  //                   Row(
-  //                     children: [
-  //                       const Text(
-  //                         'Mode:',
-  //                         style: TextStyle(fontWeight: FontWeight.w600),
-  //                       ),
-  //                       const SizedBox(width: 12),
-  //                       ChoiceChip(
-  //                         label: const Text('Vs AI'),
-  //                         selected: _mode == Mode.VsAI,
-  //                         onSelected: (v) => setState(() => _mode = Mode.VsAI),
-  //                       ),
-  //                       const SizedBox(width: 8),
-  //                       ChoiceChip(
-  //                         label: const Text('2 Player'),
-  //                         selected: _mode == Mode.TwoPlayer,
-  //                         onSelected:
-  //                             (v) => setState(() => _mode = Mode.TwoPlayer),
-  //                       ),
-  //                     ],
-  //                   ),
-  //                   const SizedBox(height: 10),
-  //                   if (_mode == Mode.VsAI)
-  //                     Row(
-  //                       children: [
-  //                         const Text('Your symbol:'),
-  //                         const SizedBox(width: 12),
-  //                         ChoiceChip(
-  //                           label: const Text('X'),
-  //                           selected: _human == Player.X,
-  //                           onSelected:
-  //                               (v) => setState(() => _human = Player.X),
-  //                         ),
-  //                         const SizedBox(width: 8),
-  //                         ChoiceChip(
-  //                           label: const Text('O'),
-  //                           selected: _human == Player.O,
-  //                           onSelected:
-  //                               (v) => setState(() => _human = Player.O),
-  //                         ),
-  //                         const SizedBox(width: 16),
-  //                         const Text('You start:'),
-  //                         Switch(
-  //                           value: _humanStarts,
-  //                           onChanged: (v) => setState(() => _humanStarts = v),
-  //                         ),
-  //                       ],
-  //                     ),
-  //                   const SizedBox(height: 8),
-  //                   ElevatedButton.icon(
-  //                     onPressed: _openGame,
-  //                     icon: const Icon(Icons.play_arrow),
-  //                     label: const Text('Start Game'),
-  //                     style: ElevatedButton.styleFrom(
-  //                       minimumSize: const Size.fromHeight(42),
-  //                     ),
-  //                   ),
-  //                 ],
-  //               ),
-  //             ),
-  //           ),
-  //           const SizedBox(height: 12),
-  //           Card(
-  //             elevation: 3,
-  //             child: Padding(
-  //               padding: const EdgeInsets.all(12),
-  //               child: Row(
-  //                 mainAxisAlignment: MainAxisAlignment.spaceAround,
-  //                 children: [
-  //                   _scoreColumn('You/Player1', _humanWins, Colors.green),
-  //                   _scoreColumn('AI/Player2', _aiWins, Colors.red),
-  //                   _scoreColumn('Ties', _ties, Colors.blueGrey),
-  //                 ],
-  //               ),
-  //             ),
-  //           ),
-  //           const SizedBox(height: 12),
-  //           Wrap(
-  //             alignment: WrapAlignment.center,
-  //             spacing: 8,
-  //             children: [
-  //               OutlinedButton.icon(
-  //                 onPressed: _loadScores,
-  //                 icon: const Icon(Icons.refresh),
-  //                 label: const Text('Reload Scores'),
-  //               ),
-  //               OutlinedButton.icon(
-  //                 onPressed: _resetScores,
-  //                 icon: const Icon(Icons.delete_forever),
-  //                 label: const Text('Reset Scores'),
-  //               ),
-  //             ],
-  //           ),
-  //           const Expanded(child: SizedBox()),
-  //           Text(
-  //             'Built with Flutter — simple Tic-Tac-Toe AI',
-  //             style: Theme.of(context).textTheme.bodySmall,
-  //           ),
-  //         ],
-  //       ),
-  //     ),
-  //   );
-  // }
-
-  // Widget _scoreColumn(String label, int value, Color color) {
-  //   return Column(
-  //     mainAxisSize: MainAxisSize.min,
-  //     children: [
-  //       Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-  //       const SizedBox(height: 6),
-  //       CircleAvatar(
-  //         backgroundColor: color,
-  //         child: Text(
-  //           value.toString(),
-  //           style: const TextStyle(color: Colors.white),
-  //         ),
-  //       ),
-  //     ],
-  //   );
-  // }
 }
 
 class GamePage extends StatefulWidget {
@@ -938,32 +878,73 @@ class _GamePageState extends State<GamePage> {
     Navigator.of(context).pop();
   }
 
-  Widget _buildCell(int i) {
-    final symbol =
-        _board[i] == Player.X ? 'X' : (_board[i] == Player.O ? 'O' : '');
+  Widget _buildCell(int index) {
+    final player = _board[index];
+
     return GestureDetector(
-      onTap: () => _handleTap(i),
+      onTap: () => _handleTap(index),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
         decoration: BoxDecoration(
-          color:
-              _board[i] == Player.none
-                  ? Colors.transparent
-                  : (_board[i] == Player.X
-                      ? Colors.indigo.shade100
-                      : Colors.orange.shade100),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(18),
+
+          // 🎨 Background
+          gradient:
+              player == Player.none
+                  ? LinearGradient(
+                    colors: [
+                      Colors.white.withOpacity(0.25),
+                      Colors.white.withOpacity(0.10),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                  : LinearGradient(
+                    colors:
+                        player == Player.X
+                            ? [Colors.indigo.shade300, Colors.indigo.shade600]
+                            : [
+                              Colors.deepOrange.shade300,
+                              Colors.deepOrange.shade600,
+                            ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+
+          // 🟦 Border
+          border: Border.all(
+            color:
+                player == Player.none
+                    ? Colors.white.withOpacity(0.30)
+                    : Colors.white.withOpacity(0.65),
+            width: 2,
+          ),
+
+          // 🔥 Shadow
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.12),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
+
+        // 🔤 Content
         child: Center(
-          child: Text(
-            symbol,
-            style: TextStyle(
-              fontSize: 46,
-              fontWeight: FontWeight.bold,
-              color:
-                  _board[i] == Player.X
-                      ? Colors.indigo.shade900
-                      : Colors.deepOrange.shade900,
+          child: AnimatedScale(
+            scale: player == Player.none ? 0.8 : 1.0,
+            duration: const Duration(milliseconds: 250),
+            child: Text(
+              player == Player.none
+                  ? '' // empty cell (background only)
+                  : (player == Player.X ? 'X' : 'O'),
+              style: TextStyle(
+                fontSize: 46,
+                fontWeight: FontWeight.w800,
+                color: player == Player.X ? Colors.white : Colors.white,
+              ),
             ),
           ),
         ),
@@ -976,11 +957,11 @@ class _GamePageState extends State<GamePage> {
       aspectRatio: 1,
       child: GridView.builder(
         physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
         ),
         itemCount: 9,
         itemBuilder: (context, index) => _buildCell(index),
@@ -990,6 +971,7 @@ class _GamePageState extends State<GamePage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final turnText =
         _gameOver
             ? 'Game over'
@@ -1000,79 +982,237 @@ class _GamePageState extends State<GamePage> {
             : 'AI thinking...';
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Game'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: _back,
+      extendBodyBehindAppBar:
+          true, // so the flexibleSpace gradient shows behind status bar
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(60),
+        child: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          centerTitle: true,
+          // Use flexibleSpace to apply decoration (gradient + borderRadius + shadow)
+          flexibleSpace: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  theme.colorScheme.primary.withOpacity(0.95),
+                  theme.colorScheme.secondary.withOpacity(0.92),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(22),
+                bottomRight: Radius.circular(22),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.12),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            padding: const EdgeInsets.only(
+              top: 34,
+            ), // leave space for status bar
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(
+                'Play Game',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+          leading: IconButton(
+            icon: const Icon(
+              Icons.arrow_back_ios_new_sharp,
+              color: Colors.white,
+            ),
+            onPressed: _back,
+          ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.refresh, color: Colors.white),
+              onPressed: _restart,
+            ),
+          ],
         ),
-        actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _restart),
-        ],
       ),
-      body: SafeArea(
-        minimum: const EdgeInsets.all(12),
-        child: Column(
-          children: [
-            Card(
-              elevation: 3,
-              child: Padding(
+
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.fromARGB(255, 87, 95, 115), // soft light grey-blue
+              Color(0xFFE8ECF7), // slightly deeper tone
+            ],
+          ),
+        ),
+        child: SafeArea(
+          minimum: const EdgeInsets.all(12),
+          child: Column(
+            children: [
+              SizedBox(height: kToolbarHeight + 12),
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.09),
+                      blurRadius: 15,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
                 padding: const EdgeInsets.symmetric(
-                  vertical: 8,
-                  horizontal: 12,
+                  vertical: 12,
+                  horizontal: 16,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       turnText,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      // style: GoogleFonts.poppins(
+                      //   fontWeight: FontWeight.w500,
+                      // ),
                     ),
                     if (_thinking)
                       Row(
                         children: const [
-                          SizedBox(width: 6),
-                          CircularProgressIndicator(strokeWidth: 2),
+                          _Dot(),
+                          SizedBox(width: 4),
+                          _Dot(delay: 150),
+                          SizedBox(width: 4),
+                          _Dot(delay: 300),
                         ],
                       ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
-            _buildBoard(),
-            const SizedBox(height: 12),
-            if (_gameOver)
-              Column(
-                children: [
-                  Text(
-                    _message,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
+
+              const SizedBox(height: 12),
+              _buildBoard(),
+              const SizedBox(height: 12),
+              if (_gameOver)
+                Column(
+                  children: [
+                    Text(
+                      _message,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Ink(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            theme.colorScheme.primary,
+                            theme.colorScheme.secondary,
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: theme.colorScheme.primary.withOpacity(0.35),
+                            blurRadius: 14,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
+                      ),
+                      child: ElevatedButton.icon(
+                        onPressed: _restart,
+                        icon: const Icon(Icons.replay, color: Colors.black),
+                        label: Text(
+                          'Play Again',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black,
+                          ),
+                          // style: GoogleFonts.poppins(
+                          //   fontWeight: FontWeight.w600,
+                          //   color: Colors.white,
+                          // ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          // backgroundColor: const Color.fromARGB(0, 46, 157, 24),
+                          shadowColor: Colors.transparent,
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 14,
+                            horizontal: 22,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              if (!_gameOver)
+                InkWell(
+                  onTap: _restart,
+                  borderRadius: BorderRadius.circular(14),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 12,
+                      horizontal: 20,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: Colors.white.withOpacity(0.18),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.35),
+                        width: 1.2,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.10),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.refresh,
+                          size: 20,
+                          color: Colors.white,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Restart',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                          // style: GoogleFonts.poppins(
+                          //   color: Colors.white,
+                          //   fontWeight: FontWeight.w600,
+                          // ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  ElevatedButton.icon(
-                    onPressed: _restart,
-                    icon: const Icon(Icons.replay),
-                    label: const Text('Play Again'),
-                  ),
-                ],
-              ),
-            if (!_gameOver)
-              ElevatedButton.icon(
-                onPressed: _restart,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Restart'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.grey.shade200,
-                  foregroundColor: Colors.black,
                 ),
-              ),
-            const SizedBox(height: 12),
-            _legendRow(),
-          ],
+              const SizedBox(height: 20),
+              _legendRow(),
+            ],
+          ),
         ),
       ),
     );
@@ -1082,37 +1222,149 @@ class _GamePageState extends State<GamePage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        _legend('X', Colors.indigo.shade100, Colors.indigo.shade900),
-        _legend('O', Colors.orange.shade100, Colors.deepOrange.shade900),
+        _legendTile('X', Colors.indigo, widget.humanPlayer == Player.X),
+        _legendTile('O', Colors.deepOrange, widget.humanPlayer == Player.O),
       ],
     );
   }
 
-  Widget _legend(String label, Color bg, Color fg) {
-    return Row(
-      children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(6),
+  Widget _legendTile(String label, Color color, bool isUser) {
+    // final bool isAI = widget.mode == Mode.vsAI && !isUser;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        gradient: LinearGradient(
+          colors: [color.withOpacity(0.16), color.withOpacity(0.05)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        border: Border.all(color: color.withOpacity(0.4), width: 1.4),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.20),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
           ),
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(color: fg, fontWeight: FontWeight.bold),
+        ],
+      ),
+      child: Row(
+        children: [
+          // Symbol box
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              gradient: LinearGradient(
+                colors: [color.withOpacity(0.35), color.withOpacity(0.15)],
+              ),
+              border: Border.all(color: color.withOpacity(0.5), width: 1.3),
+            ),
+            child: Center(
+              child: Text(
+                label,
+                // style: GoogleFonts.poppins(
+                //   fontSize: 22,
+                //   fontWeight: FontWeight.w700,
+                //   color: Colors.white,
+                // ),
+              ),
             ),
           ),
+
+          const SizedBox(width: 10),
+
+          // Player Text + optional badge
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label == 'X' ? 'Player X' : 'Player O',
+                // style: GoogleFonts.poppins(
+                //   fontWeight: FontWeight.w600,
+                //   fontSize: 14,
+                //   color: Colors.white,
+                // ),
+              ),
+
+              const SizedBox(height: 4),
+
+              // 'You' or 'AI' tag — only for VsAI mode
+              if (widget.mode == Mode.vsAI)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color:
+                        isUser
+                            ? Colors.indigo.withOpacity(0.75)
+                            : Colors.red.withOpacity(0.75),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    isUser ? 'You' : 'AI',
+                    // style: GoogleFonts.poppins(
+                    //   fontSize: 10,
+                    //   fontWeight: FontWeight.w600,
+                    //   color: Colors.white,
+                    // ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Dot extends StatefulWidget {
+  final int delay;
+  const _Dot({this.delay = 0});
+
+  @override
+  State<_Dot> createState() => _DotState();
+}
+
+class _DotState extends State<_Dot> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
+
+    _animation = Tween<double>(
+      begin: 0.3,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+
+    Future.delayed(Duration(milliseconds: widget.delay), () {
+      if (mounted) _controller.repeat(reverse: true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _animation,
+      child: Container(
+        width: 6,
+        height: 6,
+        decoration: const BoxDecoration(
+          color: Colors.black,
+          shape: BoxShape.circle,
         ),
-        const SizedBox(width: 8),
-        Text(
-          label == (widget.humanPlayer == Player.X ? 'X' : 'O') &&
-                  widget.mode == Mode.vsAI
-              ? 'You'
-              : (label == 'X' ? 'Player X' : 'Player O'),
-        ),
-      ],
+      ),
     );
   }
 }
