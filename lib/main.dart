@@ -1689,8 +1689,9 @@ class _Dot extends StatefulWidget {
 }
 
 class _DotState extends State<_Dot> with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _animation;
+  late final AnimationController _controller;
+  late final Animation<double> _animation;
+  Timer? _startTimer;
 
   @override
   void initState() {
@@ -1703,12 +1704,22 @@ class _DotState extends State<_Dot> with SingleTickerProviderStateMixin {
 
     _animation = Tween<double>(
       begin: 0.3,
-      end: 1,
+      end: 1.0,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
 
-    Future.delayed(Duration(milliseconds: widget.delay), () {
-      if (mounted) _controller.repeat(reverse: true);
+    // Use a Timer so we can cancel it in dispose() if needed.
+    _startTimer = Timer(Duration(milliseconds: widget.delay), () {
+      if (!mounted) return;
+      _controller.repeat(reverse: true);
     });
+  }
+
+  @override
+  void dispose() {
+    _startTimer?.cancel();
+    _controller.stop();
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
